@@ -117,6 +117,33 @@ def test_section_cant_be_empty() -> None:
 
 
 @pytest.mark.parametrize(
+    ("line", "msg"),
+    [
+        ("[section] extra", "unexpected text after section header: '[section] extra'"),
+        ("[section]extra", "unexpected text after section header: '[section]extra'"),
+        ("[section", "unclosed section header: '[section'"),
+        ("[", "unclosed section header: '['"),
+    ],
+)
+def test_malformed_section_header_errors(line: str, msg: str) -> None:
+    err = parse_a_error(line)
+    assert err.lineno == 0
+    assert err.msg == msg
+
+
+def test_malformed_section_header_does_not_extend_previous_value() -> None:
+    with pytest.raises(ParseError) as excinfo:
+        IniConfig("x.ini", data="[s]\nk = v\n[t] extra\nj = w\n")
+    assert excinfo.value.lineno == 2
+    assert excinfo.value.msg == "unexpected text after section header: '[t] extra'"
+
+
+def test_indented_section_header_stays_a_continuation() -> None:
+    config = IniConfig("x.ini", data="[s]\nk = v\n  [t]\n")
+    assert config["s"]["k"] == "v\n[t]"
+
+
+@pytest.mark.parametrize(
     "line",
     [
         "!!",
