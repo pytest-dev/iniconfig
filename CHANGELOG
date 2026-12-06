@@ -13,6 +13,9 @@ Unreleased
   numbers and could turn part of a value into a key or section (#90, regarding #89)
 * Correct ``get()`` overloads so a callable positional default is not mistaken
   for a conversion function. Runtime behavior is unchanged.
+* a line whose key is empty (``= value`` or ``: value``) now raises ``ParseError``
+  ("empty key name") instead of being stored under the key ``""``, matching
+  ``configparser`` and the existing error for an empty section name
 
 2.3.1
 =====

@@ -116,6 +116,13 @@ def test_section_cant_be_empty() -> None:
     assert err.lineno == 0
 
 
+@pytest.mark.parametrize("line", ["= value", ": value", "=", "== value"])
+def test_key_cant_be_empty(line: str) -> None:
+    err = parse_a_error(f"[section]\nname = 1\n{line}")
+    assert err.lineno == 2
+    assert err.msg == "empty key name"
+
+
 @pytest.mark.parametrize(
     "line",
     [
