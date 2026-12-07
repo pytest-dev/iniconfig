@@ -137,6 +137,8 @@ def _parseline(
         realline = line
         for c in COMMENTCHARS:
             line = line.split(c)[0].rstrip()
+        if "]" not in line:
+            raise ParseError(path, lineno, "unclosed section header")
         if line[-1] == "]":
             section_name = line[1:-1]
             # Optionally strip whitespace from section name (issue #4)
