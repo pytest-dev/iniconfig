@@ -332,8 +332,30 @@ def test_parse_strips_inline_comments() -> None:
     )
     assert config["section1"]["name1"] == "value1"
     assert config["section1"]["name2"] == "value2"
-    assert config["section1"]["name3"] == "value3"
+    assert config["section1"]["name3"] == "value3# no space before comment"
     assert config["section1"]["list"] == "a, b, c"
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("a # c", "a"),
+        ("a ; c", "a"),
+        ("a\t# c", "a"),
+        ("a#b", "a#b"),
+        ("a;b", "a;b"),
+        ("http://example.com/page#frag", "http://example.com/page#frag"),
+        ("-k 'a or b' # c", "-k 'a or b'"),
+        ("#b", ""),
+        (";b", ""),
+    ],
+)
+def test_parse_inline_comment_needs_preceding_whitespace(
+    value: str, expected: str
+) -> None:
+    """A comment marker only counts at the value start or after whitespace."""
+    config = IniConfig.parse("test.ini", data=f"[section]\nname = {value}\n")
+    assert config["section"]["name"] == expected
 
 
 def test_parse_strips_inline_comments_from_continuations() -> None:
@@ -351,6 +373,23 @@ def test_parse_strips_inline_comments_from_continuations() -> None:
         ),
     )
     assert config["section"]["names"] == "Alice\nBob\nCharlie"
+
+
+def test_parse_keeps_comment_chars_inside_continuation_lines() -> None:
+    """Continuation lines follow the same whitespace rule as values."""
+    config = IniConfig.parse(
+        "test.ini",
+        data=dedent(
+            """
+            [section]
+            names =
+                a#b
+                c;d
+                e # comment
+            """
+        ),
+    )
+    assert config["section"]["names"] == "a#b\nc;d\ne"
 
 
 def test_parse_preserves_inline_comments_when_disabled() -> None:
