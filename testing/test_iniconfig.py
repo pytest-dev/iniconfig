@@ -111,6 +111,25 @@ def test_continuation_cant_be_after_section() -> None:
     assert err.lineno == 1
 
 
+@pytest.mark.parametrize("use_parse", [False, True])
+@pytest.mark.parametrize(
+    ("data", "line"),
+    [
+        ("[broken", 1),
+        ("[section]\nname = value\n[broken # ] is in the comment\nnext = value", 3),
+    ],
+)
+def test_unclosed_section_header(use_parse: bool, data: str, line: int) -> None:
+    parser = IniConfig.parse if use_parse else IniConfig
+    with pytest.raises(ParseError, match=rf"sample:{line}: unclosed section header"):
+        parser("sample", data=data)
+
+
+def test_indented_open_bracket_is_value_continuation() -> None:
+    config = IniConfig("sample", data="[section]\nvalue = first\n  [literal")
+    assert config["section"]["value"] == "first\n[literal"
+
+
 def test_section_cant_be_empty() -> None:
     err = parse_a_error("[]")
     assert err.lineno == 0
