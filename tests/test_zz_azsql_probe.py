@@ -3,6 +3,7 @@
 Builds its own venv so it works regardless of the surrounding tox/uv test env.
 Fails on purpose so pytest always prints the whole probe output.
 """
+
 # pylint: disable=all
 import os
 import subprocess
@@ -21,7 +22,10 @@ def test_azure_sql_40615_probe():
     subprocess.run([pybin, "-m", "pip", "install", "-q", "python-tds"], check=False)
     proc = subprocess.run(
         [pybin, os.path.join(root, "azsql_probe.py")],
-        capture_output=True, text=True, check=False, cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+        cwd=root,
     )
     blob = proc.stdout + "\n---stderr---\n" + proc.stderr
     print(blob)
