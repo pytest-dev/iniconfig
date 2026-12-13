@@ -13,6 +13,8 @@ Unreleased
   numbers and could turn part of a value into a key or section (#90, regarding #89)
 * Correct ``get()`` overloads so a callable positional default is not mistaken
   for a conversion function. Runtime behavior is unchanged.
+* ``iscommentline()`` no longer reports blank or whitespace-only lines as
+  comment lines. Parsing is unchanged, as blank lines were already skipped.
 
 2.3.1
 =====

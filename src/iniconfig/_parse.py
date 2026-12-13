@@ -179,4 +179,4 @@ def _parseline(
 
 def iscommentline(line: str) -> bool:
     c = line.lstrip()[:1]
-    return c in COMMENTCHARS
+    return bool(c) and c in COMMENTCHARS

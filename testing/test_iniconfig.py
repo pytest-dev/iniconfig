@@ -316,6 +316,23 @@ def test_iscommentline_true(line: str) -> None:
     assert iscommentline(line)
 
 
+@pytest.mark.parametrize(
+    "line",
+    [
+        "",
+        " ",
+        "\t",
+        "\n",
+        "  \n",
+        "value = 1",
+        "[section]",
+        "x # comment",
+    ],
+)
+def test_iscommentline_false(line: str) -> None:
+    assert not iscommentline(line)
+
+
 def test_parse_strips_inline_comments() -> None:
     """Test that IniConfig.parse() strips inline comments from values by default."""
     config = IniConfig.parse(
