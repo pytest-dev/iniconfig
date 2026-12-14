@@ -129,7 +129,6 @@ jobs:
     environment: test-pypi-upload
     permissions:
       id-token: write
-      attestations: write
 
     steps:
       - name: Download built packages
