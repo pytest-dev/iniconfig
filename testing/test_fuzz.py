@@ -76,7 +76,7 @@ def _normalize(data: str) -> str:
 
 
 def _is_page_break(line: str) -> bool:
-    return line.strip("\x0c") == ""
+    return line.strip(" \t\x0c") == ""
 
 
 @given(st.text())
