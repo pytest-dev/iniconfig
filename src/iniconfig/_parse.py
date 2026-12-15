@@ -158,6 +158,8 @@ def _parseline(
 
         # Strip key name (always for backward compatibility, optionally with unicode awareness)
         key_name = name.strip()
+        if not key_name:
+            raise ParseError(path, lineno, "empty key name")
 
         # Strip value
         value = value.strip()
