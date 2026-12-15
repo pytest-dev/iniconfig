@@ -163,8 +163,7 @@ def _parseline(
         value = value.strip()
         # Strip inline comments from values if requested (issue #55)
         if strip_inline_comments:
-            for c in COMMENTCHARS:
-                value = value.split(c)[0].rstrip()
+            value = _strip_inline_comment(value)
 
         return key_name, value
     # continuation
@@ -172,9 +171,22 @@ def _parseline(
         line = line.strip()
         # Strip inline comments from continuations if requested (issue #55)
         if strip_inline_comments:
-            for c in COMMENTCHARS:
-                line = line.split(c)[0].rstrip()
+            line = _strip_inline_comment(line)
         return None, line
+
+
+def _strip_inline_comment(value: str) -> str:
+    """Drop a trailing comment from an already stripped ``value``.
+
+    A character in ``COMMENTCHARS`` only starts a comment at the start of the
+    value or after whitespace, the rule ``configparser`` applies for its
+    ``inline_comment_prefixes``. ``a#b`` and ``http://example.com/#frag``
+    therefore keep the ``#``.
+    """
+    for index, char in enumerate(value):
+        if char in COMMENTCHARS and (index == 0 or value[index - 1].isspace()):
+            return value[:index].rstrip()
+    return value
 
 
 def iscommentline(line: str) -> bool:
