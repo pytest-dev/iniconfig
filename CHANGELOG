@@ -1,6 +1,11 @@
 Unreleased
 ==========
 
+* **breaking:** a line that starts with ``[`` and is not a valid section header now
+  raises ``ParseError`` ("unclosed section header" or "unexpected text after section
+  header") instead of being read as value continuation. ``[pytest`` or ``[pytest] x``
+  used to make the section disappear and move the keys below it into the previous
+  section (#83)
 * **breaking:** ``\x0b``, ``\x0c``, ``\x1c``-``\x1e``, ``\x85``, U+2028 and U+2029
   are no longer treated as line breaks and now raise ``ParseError``
   ("unexpected line separator U+XXXX") wherever they appear, except in a line

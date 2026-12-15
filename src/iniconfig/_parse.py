@@ -143,7 +143,13 @@ def _parseline(
             if strip_section_whitespace:
                 section_name = section_name.strip()
             return section_name, None
-        return None, realline.strip()
+        if "]" in line:
+            raise ParseError(
+                path,
+                lineno,
+                f"unexpected text after section header: {realline.strip()!r}",
+            )
+        raise ParseError(path, lineno, f"unclosed section header: {realline.strip()!r}")
     # value
     elif not line[0].isspace():
         try:
