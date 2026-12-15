@@ -452,8 +452,11 @@ def test_universal_newlines(newline: str) -> None:
     assert config.lineof("section", "multi") == 3
 
 
-def test_form_feed_line_is_blank() -> None:
-    config = IniConfig.parse("x.ini", data="[a]\nk = v\n\x0c\n[b]\nx = 1\n")
+@pytest.mark.parametrize(
+    "page_break", ["\x0c", "\x0c ", " \x0c", "\t\x0c", "\x0c \x0c"]
+)
+def test_form_feed_line_is_blank(page_break: str) -> None:
+    config = IniConfig.parse("x.ini", data=f"[a]\nk = v\n{page_break}\n[b]\nx = 1\n")
     assert config["a"]["k"] == "v"
     assert config.lineof("b", "x") == 5
 

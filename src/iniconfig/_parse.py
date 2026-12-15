@@ -72,13 +72,13 @@ def parse_ini_data(
 def split_lines(path: str, data: str) -> list[str]:
     """Split ``data`` into lines on ``\\n``, ``\\r\\n`` and ``\\r`` only.
 
-    A line holding only form feeds (a page break) counts as blank.
-    Any other line separator ``str.splitlines()`` knows of raises
+    A line holding only form feeds and whitespace (a page break) counts as
+    blank. Any other line separator ``str.splitlines()`` knows of raises
     ``ParseError``, as its meaning in an INI file is ambiguous.
     """
     lines = io.StringIO(data, newline=None).readlines()
     for lineno, line in enumerate(lines):
-        if line.rstrip("\n").strip("\x0c") == "":
+        if line.strip(" \t\n\x0c") == "":
             continue
         if match := _OTHER_LINE_SEPARATORS.search(line):
             raise ParseError(
