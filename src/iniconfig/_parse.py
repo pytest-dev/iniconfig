@@ -32,8 +32,9 @@ def parse_ini_data(
         path: Path for error messages
         data: INI content as string
         strip_inline_comments: Whether to strip inline comments from values
-        strip_section_whitespace: Whether to strip whitespace from section and key names
-            (default: False). When True, addresses issue #4 by stripping Unicode whitespace.
+        strip_section_whitespace: Whether to strip whitespace from section names
+            (default: False). Key names are always stripped. When True, addresses
+            issue #4 by stripping Unicode whitespace from section names.
 
     Returns:
         Tuple of (sections_data, sources) where:
@@ -143,7 +144,9 @@ def _parseline(
             if strip_section_whitespace:
                 section_name = section_name.strip()
             return section_name, None
-        return None, realline.strip()
+        if "]" in realline:
+            raise ParseError(path, lineno, "unexpected text after section header")
+        raise ParseError(path, lineno, "unclosed section header")
     # value
     elif not line[0].isspace():
         try:
@@ -156,25 +159,31 @@ def _parseline(
             except ValueError:
                 raise ParseError(path, lineno, f"unexpected line: {line!r}") from None
 
-        # Strip key name (always for backward compatibility, optionally with unicode awareness)
+        # Strip key name (always; str.strip() handles Unicode whitespace)
         key_name = name.strip()
 
-        # Strip value
-        value = value.strip()
         # Strip inline comments from values if requested (issue #55)
         if strip_inline_comments:
-            for c in COMMENTCHARS:
-                value = value.split(c)[0].rstrip()
+            value = _strip_inline_comment(value)
+        # Strip value
+        value = value.strip()
 
         return key_name, value
     # continuation
     else:
-        line = line.strip()
         # Strip inline comments from continuations if requested (issue #55)
         if strip_inline_comments:
-            for c in COMMENTCHARS:
-                line = line.split(c)[0].rstrip()
+            line = _strip_inline_comment(line)
+        line = line.strip()
         return None, line
+
+
+def _strip_inline_comment(value: str) -> str:
+    """Strip an inline comment only when whitespace precedes its marker."""
+    match = re.search(r"(?<=\s)[#;]", value)
+    if match is None:
+        return value
+    return value[: match.start()].rstrip()
 
 
 def iscommentline(line: str) -> bool:

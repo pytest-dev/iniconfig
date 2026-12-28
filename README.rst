@@ -56,3 +56,25 @@ use ``IniConfig.parse()`` to strip inline comments from values:
 The ``IniConfig()`` constructor preserves inline comments in values for backward
 compatibility. Use ``IniConfig.parse(..., strip_inline_comments=False)`` to
 preserve them when using the parsing method.
+
+Compatibility with configparser
+===================================
+
+iniconfig reads like ``configparser.RawConfigParser(strict=True)`` unless a
+difference is documented below. An undocumented difference is a bug.
+
+Documented differences:
+
+* Key names are case-sensitive. ``configparser`` lowercases keys.
+* An indented first key after a section header raises ``ParseError``.
+  ``configparser`` accepts it.
+* Blank lines inside a multi-line value continuation are dropped.
+  ``configparser`` keeps them.
+* A UTF-8 byte order mark at the start of a file is ignored. ``configparser``
+  raises an error.
+* Interpolation is not performed, quotes are ordinary characters, and
+  ``[DEFAULT]`` is an ordinary section. ``configparser.ConfigParser``
+  interpolates ``%`` values and inherits ``[DEFAULT]`` values.
+* ``IniConfig()`` keeps inline comments in values. ``IniConfig.parse()``
+  strips ``#`` and ``;`` comments only when whitespace precedes the marker,
+  like ``configparser`` with ``inline_comment_prefixes=('#', ';')``.

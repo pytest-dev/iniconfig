@@ -141,9 +141,11 @@ class IniConfig:
             strip_inline_comments: Whether to strip inline comments from values
                 (default: True). When True, comments starting with # or ; are
                 removed from values, matching the behavior for section comments.
-            strip_section_whitespace: Whether to strip whitespace from section and key names
-                (default: False). When True, strips Unicode whitespace from section and key names,
-                addressing issue #4. When False, preserves existing behavior for backward compatibility.
+            strip_section_whitespace: Whether to strip whitespace from section names
+                (default: False). Key names are always stripped. When True, strips
+                Unicode whitespace from section names, addressing issue #4. When
+                False, preserves existing section-name behavior for backward
+                compatibility.
 
         Returns:
             IniConfig instance with parsed configuration
@@ -159,7 +161,7 @@ class IniConfig:
 
             # With section name stripping (opt-in for issue #4):
             config = IniConfig.parse("setup.cfg", strip_section_whitespace=True)
-            # section names and keys have Unicode whitespace stripped
+            # section names have Unicode whitespace stripped; keys are always stripped
         """
         fspath = os.fspath(path)
 

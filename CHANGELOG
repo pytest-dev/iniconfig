@@ -1,6 +1,15 @@
 Unreleased
 ==========
 
+* document the ``configparser``-compatibility policy in the README: iniconfig
+  reads like ``RawConfigParser(strict=True)`` unless a difference is listed (#83)
+* raise ``ParseError`` for malformed section headers that start with ``[`` but
+  are unclosed ("unclosed section header") or have text after the closing
+  bracket ("unexpected text after section header"), instead of treating them as
+  value continuations (#83)
+* ``IniConfig.parse()`` now strips ``#`` and ``;`` inline comments only when
+  whitespace precedes the marker, matching ``configparser``; values such as
+  ``a#b``, ``http://example.com/#frag`` and continuation ``d;e`` are preserved (#83)
 * **breaking:** ``\x0b``, ``\x0c``, ``\x1c``-``\x1e``, ``\x85``, U+2028 and U+2029
   are no longer treated as line breaks and now raise ``ParseError``
   ("unexpected line separator U+XXXX") wherever they appear, except in a line

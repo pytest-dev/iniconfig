@@ -326,13 +326,21 @@ def test_parse_strips_inline_comments() -> None:
             name1 = value1 # this is a comment
             name2 = value2 ; this is also a comment
             name3 = value3# no space before comment
+            name4 = a#b
+            url = http://example.com/#frag
+            empty = # only a comment
+            no_space =# comment
             list = a, b, c # some items
             """
         ),
     )
     assert config["section1"]["name1"] == "value1"
     assert config["section1"]["name2"] == "value2"
-    assert config["section1"]["name3"] == "value3"
+    assert config["section1"]["name3"] == "value3# no space before comment"
+    assert config["section1"]["name4"] == "a#b"
+    assert config["section1"]["url"] == "http://example.com/#frag"
+    assert config["section1"]["empty"] == ""
+    assert config["section1"]["no_space"] == "# comment"
     assert config["section1"]["list"] == "a, b, c"
 
 
@@ -346,11 +354,32 @@ def test_parse_strips_inline_comments_from_continuations() -> None:
             names =
                 Alice # first person
                 Bob ; second person
-                Charlie
+                Charlie#tag
+                d;e
+                f ; last comment
             """
         ),
     )
-    assert config["section"]["names"] == "Alice\nBob\nCharlie"
+    assert config["section"]["names"] == "Alice\nBob\nCharlie#tag\nd;e\nf"
+
+
+@pytest.mark.parametrize(
+    ("data", "lineno", "msg"),
+    [
+        ("[s]\nk = v\n[t] extra\nj = w\n", 2, "unexpected text after section header"),
+        ("[s]\nk = v\n[t\nj = w\n", 2, "unclosed section header"),
+        ("[s\n", 0, "unclosed section header"),
+        ("[s] extra\n", 0, "unexpected text after section header"),
+    ],
+)
+@pytest.mark.parametrize("parse", [IniConfig, IniConfig.parse])
+def test_malformed_section_header_raises(
+    parse: object, data: str, lineno: int, msg: str
+) -> None:
+    with pytest.raises(ParseError) as excinfo:
+        parse("x.ini", data=data)  # type: ignore[operator]
+    assert excinfo.value.lineno == lineno
+    assert excinfo.value.msg == msg
 
 
 def test_parse_preserves_inline_comments_when_disabled() -> None:
